@@ -1,0 +1,6 @@
+node_modules/
+arrowrush.db
+arrowrush.db-shm
+arrowrush.db-wal
+uploads/
+.claude/

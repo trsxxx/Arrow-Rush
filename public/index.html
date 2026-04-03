@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrow Rush</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== AUTH ===== -->
+<section id="page-auth" class="page">
+    <div class="auth-wrap">
+        <div class="auth-brand">
+            <div class="brand-arrows">
+                <svg class="brand-arrow" viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+                <svg class="brand-arrow" viewBox="0 0 24 24"><path d="M4 12l8-8v5h8v6h-8v5z"/></svg>
+                <svg class="brand-arrow" viewBox="0 0 24 24"><path d="M20 12l-8 8v-5H4v-6h8V4z"/></svg>
+                <svg class="brand-arrow" viewBox="0 0 24 24"><path d="M12 20l8-8h-5V4h-6v8H4z"/></svg>
+            </div>
+            <h1>Arrow Rush</h1>
+            <p class="auth-sub">Проверь скорость реакции</p>
+        </div>
+
+        <form id="form-login" class="auth-form" onsubmit="return doLogin(event)">
+            <div class="field">
+                <label>Никнейм</label>
+                <input type="text" id="l-user" placeholder="Введи ник" maxlength="20" required autocomplete="username">
+            </div>
+            <div class="field">
+                <label>Пароль</label>
+                <input type="password" id="l-pass" placeholder="Пароль" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-main">Войти</button>
+            <p class="auth-toggle">Нет аккаунта? <a href="#" onclick="toggleAuth(event)">Создать</a></p>
+        </form>
+
+        <form id="form-reg" class="auth-form hide" onsubmit="return doRegister(event)">
+            <div class="field">
+                <label>Никнейм</label>
+                <input type="text" id="r-user" placeholder="Придумай ник" maxlength="20" required>
+            </div>
+            <div class="field">
+                <label>Пароль</label>
+                <input type="password" id="r-pass" placeholder="Минимум 4 символа" required>
+            </div>
+            <div class="field">
+                <label>Повтори пароль</label>
+                <input type="password" id="r-pass2" placeholder="Ещё раз" required>
+            </div>
+            <button type="submit" class="btn-main">Создать аккаунт</button>
+            <p class="auth-toggle">Уже есть аккаунт? <a href="#" onclick="toggleAuth(event)">Войти</a></p>
+        </form>
+
+        <div id="auth-err" class="err hide"></div>
+    </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section id="page-menu" class="page hide">
+    <div class="dashboard">
+        <!-- LEFT: Profile Panel -->
+        <aside class="dash-left">
+            <div class="card profile-panel">
+                <div class="pp-avatar-wrap">
+                    <div class="av av-lg" id="nav-av">
+                        <span id="nav-av-l">?</span>
+                        <img id="nav-av-i" class="hide">
+                        <label class="av-edit" for="menu-av-input"><svg viewBox="0 0 24 24"><path d="M12 15.2l-3.2-3.2H11V8h2v4h2.2L12 15.2zM20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z" fill="white"/></svg></label>
+                        <input type="file" id="menu-av-input" accept="image/*" onchange="uploadAvatar(event)" hidden>
+                    </div>
+                    <h3 id="nav-name">Player</h3>
+                    <div class="lvl-pill" id="nav-lvl-pill">LVL 0</div>
+                </div>
+
+                <div class="pp-xp">
+                    <div class="xp-header">
+                        <span class="xp-lvl-text">Уровень <b id="m-lvl">0</b></span>
+                        <span class="xp-nums" id="m-xp-text">0 / 100 XP</span>
+                    </div>
+                    <div class="xp-track"><div class="xp-fill" id="m-xp-fill"></div></div>
+                    <div class="lvl-arrows" id="m-lvl-arrows"></div>
+                </div>
+
+                <div class="pp-stats">
+                    <div class="pp-stat"><b id="pp-games">0</b><span>Игр</span></div>
+                    <div class="pp-stat"><b id="pp-best">0</b><span>Лучший раунд</span></div>
+                </div>
+
+                <div class="pp-coins" id="nav-coins">
+                    <svg viewBox="0 0 24 24" class="coin-svg"><circle cx="12" cy="12" r="10" fill="#F59E0B"/><text x="12" y="16" text-anchor="middle" fill="#78350F" font-weight="900" font-size="12">$</text></svg>
+                    <span>0</span> монет
+                </div>
+
+                <button class="btn-logout" onclick="doLogout()">Выйти</button>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Games & Modes -->
+        <main class="dash-right">
+            <!-- Daily Reward Banner -->
+            <div class="daily-banner hide" id="daily-banner" onclick="claimDaily()">
+                <span class="daily-icon">🎁</span>
+                <div><div class="daily-title">Ежедневная награда</div><div class="daily-sub">Нажми, чтобы получить монеты!</div></div>
+            </div>
+
+            <!-- Play Button -->
+            <button class="btn-play" onclick="startGame()">
+                <div class="play-icon-wrap">
+                    <svg viewBox="0 0 24 24" class="play-icon"><polygon points="5,3 19,12 5,21"/></svg>
+                </div>
+                <div>
+                    <div class="play-title">Быстрая игра</div>
+                    <div class="play-sub">7 стрелок · на время · WASD или стрелки</div>
+                </div>
+            </button>
+
+            <!-- Endless Mode Button -->
+            <button class="btn-endless" id="btn-endless" onclick="startEndless()">
+                <div class="play-icon-wrap endless-icon-wrap">
+                    <svg viewBox="0 0 24 24" class="play-icon"><path d="M18.6 6.62c-1.44 0-2.8.56-3.77 1.53L12 10.66 9.17 8.15C8.2 7.18 6.84 6.62 5.4 6.62 2.42 6.62 0 9.04 0 12s2.42 5.38 5.4 5.38c1.44 0 2.8-.56 3.77-1.53L12 13.34l2.83 2.51c.97.97 2.33 1.53 3.77 1.53C21.58 17.38 24 14.96 24 12s-2.42-5.38-5.4-5.38zM5.4 15.38c-1.87 0-3.39-1.51-3.39-3.38s1.52-3.38 3.39-3.38c.91 0 1.76.35 2.44 1.03L9.96 12l-2.12 2.35c-.68.68-1.53 1.03-2.44 1.03zm13.2 0c-.91 0-1.76-.35-2.44-1.03L14.04 12l2.12-2.35c.68-.68 1.53-1.03 2.44-1.03 1.87 0 3.39 1.51 3.39 3.38s-1.52 3.38-3.39 3.38z" fill="white"/></svg>
+                </div>
+                <div>
+                    <div class="play-title">Бесконечный режим</div>
+                    <div class="play-sub">Одна стрелка · бесконечно · выживай!</div>
+                </div>
+                <span class="endless-lock hide" id="endless-lock">🔒 LVL 10</span>
+            </button>
+
+            <!-- Active Skin Preview -->
+            <div class="card dash-skin-card">
+                <div class="dash-skin-left">
+                    <span class="dash-skin-label">Активный скин</span>
+                    <span class="dash-skin-name" id="dash-skin-name">Стандарт</span>
+                </div>
+                <div class="dash-skin-arrows" id="dash-skin-arrows"></div>
+            </div>
+
+            <!-- Items Preview -->
+            <div class="card dash-items-card">
+                <div class="dash-items-header">
+                    <span class="card-title" style="margin:0">Предметы</span>
+                    <button class="btn-sm" onclick="navigate('items')">Купить</button>
+                </div>
+                <div class="dash-items-row" id="dash-items"></div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="menu-grid">
+                <button class="menu-card" onclick="navigate('shop')">
+                    <div class="mc-icon mc-icon-shop">
+                        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.16 14.26l.04-.12.94-1.7h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.04 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Магазин</span>
+                        <span class="mc-desc">Скины для стрелок</span>
+                    </div>
+                </button>
+                <button class="menu-card" onclick="navigate('stats')">
+                    <div class="mc-icon mc-icon-stats">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Статистика</span>
+                        <span class="mc-desc">История и рекорды</span>
+                    </div>
+                </button>
+                <button class="menu-card" onclick="navigate('leaderboard')">
+                    <div class="mc-icon mc-icon-lb">
+                        <svg viewBox="0 0 24 24"><path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Топ игроков</span>
+                        <span class="mc-desc">Таблица лидеров</span>
+                    </div>
+                </button>
+                <button class="menu-card" onclick="navigate('profile')">
+                    <div class="mc-icon mc-icon-profile">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Профиль</span>
+                        <span class="mc-desc">Настройки аккаунта</span>
+                    </div>
+                </button>
+                <button class="menu-card mc-upgrades" onclick="navigate('upgrades')">
+                    <div class="mc-icon mc-icon-upgrades">
+                        <svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Улучшения</span>
+                        <span class="mc-desc">Прокачай способности</span>
+                    </div>
+                </button>
+                <button class="menu-card" onclick="navigate('items')">
+                    <div class="mc-icon" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6)">
+                        <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Предметы</span>
+                        <span class="mc-desc">Расходники для игры</span>
+                    </div>
+                </button>
+                <button class="menu-card" onclick="navigate('achievements')">
+                    <div class="mc-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">
+                        <svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+                    </div>
+                    <div class="mc-text">
+                        <span class="mc-title">Достижения</span>
+                        <span class="mc-desc">Награды за прогресс</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- How to play -->
+            <div class="card how-to-play">
+                <h3 class="card-title">Как играть</h3>
+                <div class="htp-steps">
+                    <div class="htp-step"><div class="htp-num">1</div><span>Появляются 7 случайных стрелок</span></div>
+                    <div class="htp-step"><div class="htp-num">2</div><span>Нажимай стрелки по порядку (WASD или клавиши-стрелки)</span></div>
+                    <div class="htp-step"><div class="htp-num">3</div><span>Ошибся — начинаешь раунд заново</span></div>
+                    <div class="htp-step"><div class="htp-num">4</div><span>Каждый раунд время уменьшается</span></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section id="page-game" class="page hide">
+    <div class="game-hud">
+        <div class="hud-box">
+            <div class="hud-label">Раунд</div>
+            <div class="hud-val" id="g-round">1</div>
+        </div>
+        <div class="hud-box hud-timer-box">
+            <div class="hud-label">Время</div>
+            <div class="timer-ring">
+                <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="52" class="ring-fill" id="g-ring"/>
+                </svg>
+                <span class="timer-num" id="g-timer">5.0</span>
+            </div>
+        </div>
+        <div class="hud-box">
+            <div class="hud-label">Очки</div>
+            <div class="hud-val" id="g-score">0</div>
+        </div>
+    </div>
+
+    <div class="game-field">
+        <div class="arrows-row" id="g-arrows"></div>
+        <div class="game-msg" id="g-msg">Нажми стрелку!</div>
+        <div class="game-combo" id="g-combo"></div>
+    </div>
+
+    <div class="game-items-bar" id="g-items-bar"></div>
+    <div class="game-bar"><div class="game-bar-fill" id="g-bar"></div></div>
+</section>
+
+<!-- ===== ENDLESS MODE ===== -->
+<section id="page-endless" class="page hide">
+    <div class="game-hud">
+        <div class="hud-box">
+            <div class="hud-label">Стрелки</div>
+            <div class="hud-val" id="e-arrows">0</div>
+        </div>
+        <div class="hud-box hud-timer-box">
+            <div class="hud-label">Время</div>
+            <div class="timer-ring">
+                <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="52" class="ring-fill" id="e-ring"/>
+                </svg>
+                <span class="timer-num" id="e-timer">5.0</span>
+            </div>
+        </div>
+        <div class="hud-box">
+            <div class="hud-label">Очки</div>
+            <div class="hud-val" id="e-score">0</div>
+        </div>
+    </div>
+
+    <div class="game-field">
+        <div class="endless-arrow-wrap" id="e-arrow"></div>
+        <div class="game-msg" id="e-msg">Нажми стрелку!</div>
+        <div class="game-combo" id="e-combo"></div>
+    </div>
+</section>
+
+<!-- ===== GAME OVER ===== -->
+<section id="page-gameover" class="page hide">
+    <div class="go-card">
+        <h2 id="go-title" class="go-title">Игра окончена</h2>
+        <div class="go-stats">
+            <div class="go-row"><span>Раунды</span><b id="go-rounds">0</b></div>
+            <div class="go-row"><span>Очки</span><b id="go-score">0</b></div>
+            <div class="go-row go-highlight"><span>Опыт</span><b id="go-xp" class="txt-accent">+0 XP</b></div>
+            <div class="go-row go-highlight"><span>Монеты</span><b id="go-coins" class="txt-coin">+0</b></div>
+        </div>
+        <div id="go-levelup" class="go-levelup hide">
+            <span class="lvlup-text">LEVEL UP!</span>
+            <span id="go-newlvl">1</span>
+        </div>
+        <div class="go-btns">
+            <button class="btn-main" onclick="startGame()">Ещё раз</button>
+            <button class="btn-ghost" onclick="navigate('menu')">В меню</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROFILE ===== -->
+<section id="page-profile" class="page hide">
+    <div class="sub-top"><button class="btn-back" onclick="navigate('menu')">← Назад</button><h2>Профиль</h2><div></div></div>
+    <div class="page-scroll">
+        <div class="card profile-head">
+            <div class="profile-av-wrap">
+                <div class="av av-lg" id="p-av"><span id="p-av-l">?</span><img id="p-av-i" class="hide">
+                    <label class="av-edit" for="av-input"><svg viewBox="0 0 24 24"><path d="M12 15.2l-3.2-3.2H11V8h2v4h2.2L12 15.2zM20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z" fill="white"/></svg></label>
+                    <input type="file" id="av-input" accept="image/*" onchange="uploadAvatar(event)" hidden>
+                </div>
+                <h3 id="p-name">Player</h3>
+                <div class="lvl-pill" id="p-lvl-pill">LVL 0</div>
+            </div>
+            <div class="profile-xp-wrap">
+                <div class="xp-header"><span>Прогресс</span><span id="p-xp-text">0 / 100 XP</span></div>
+                <div class="xp-track"><div class="xp-fill" id="p-xp-fill"></div></div>
+            </div>
+            <div class="p-stats">
+                <div class="p-stat"><b id="p-games">0</b><span>Игр</span></div>
+                <div class="p-stat"><b id="p-best">0</b><span>Лучший раунд</span></div>
+                <div class="p-stat"><b id="p-xp">0</b><span>Всего XP</span></div>
+                <div class="p-stat"><b id="p-coins">0</b><span>Монеты</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Активный скин</h3>
+            <div class="skin-demo" id="p-skin-demo"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SHOP ===== -->
+<section id="page-shop" class="page hide">
+    <div class="sub-top">
+        <button class="btn-back" onclick="navigate('menu')">← Назад</button>
+        <h2>Магазин</h2>
+        <div class="coins-display coins-sm" id="shop-coins"><svg viewBox="0 0 24 24" class="coin-svg"><circle cx="12" cy="12" r="10" fill="#F59E0B"/><text x="12" y="16" text-anchor="middle" fill="#78350F" font-weight="900" font-size="12">$</text></svg><span>0</span></div>
+    </div>
+    <div class="page-scroll">
+        <div class="shop-grid" id="shop-grid"></div>
+    </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section id="page-stats" class="page hide">
+    <div class="sub-top"><button class="btn-back" onclick="navigate('menu')">← Назад</button><h2>Статистика</h2><div></div></div>
+    <div class="page-scroll">
+        <div class="card"><h3 class="card-title">Рекорды</h3>
+            <div class="records">
+                <div class="rec"><span>Лучший раунд</span><b id="s-best-round">0</b></div>
+                <div class="rec"><span>Лучший счёт</span><b id="s-best-score">0</b></div>
+                <div class="rec"><span>Всего игр</span><b id="s-games">0</b></div>
+                <div class="rec"><span>Всего XP</span><b id="s-xp">0</b></div>
+            </div>
+        </div>
+        <div class="card"><h3 class="card-title">История</h3><div id="s-history" class="history-list"></div></div>
+    </div>
+</section>
+
+<!-- ===== UPGRADES ===== -->
+<section id="page-upgrades" class="page hide">
+    <div class="sub-top">
+        <button class="btn-back" onclick="navigate('menu')">← Назад</button>
+        <h2>Улучшения</h2>
+        <div class="coins-display coins-sm" id="upg-coins"><svg viewBox="0 0 24 24" class="coin-svg"><circle cx="12" cy="12" r="10" fill="#F59E0B"/><text x="12" y="16" text-anchor="middle" fill="#78350F" font-weight="900" font-size="12">$</text></svg><span>0</span></div>
+    </div>
+    <div class="page-scroll">
+        <div class="upg-list" id="upg-list"></div>
+    </div>
+</section>
+
+<!-- ===== LEADERBOARD ===== -->
+<section id="page-leaderboard" class="page hide">
+    <div class="sub-top"><button class="btn-back" onclick="navigate('menu')">← Назад</button><h2>Топ игроков</h2><div></div></div>
+    <div class="page-scroll">
+        <div class="card"><div id="lb-list" class="lb-list"></div></div>
+    </div>
+</section>
+
+<!-- ===== ITEMS SHOP ===== -->
+<section id="page-items" class="page hide">
+    <div class="sub-top">
+        <button class="btn-back" onclick="navigate('menu')">← Назад</button>
+        <h2>Предметы</h2>
+        <div class="coins-display coins-sm" id="items-coins"><svg viewBox="0 0 24 24" class="coin-svg"><circle cx="12" cy="12" r="10" fill="#F59E0B"/><text x="12" y="16" text-anchor="middle" fill="#78350F" font-weight="900" font-size="12">$</text></svg><span>0</span></div>
+    </div>
+    <div class="page-scroll">
+        <div class="items-grid" id="items-grid"></div>
+    </div>
+</section>
+
+<!-- ===== ACHIEVEMENTS ===== -->
+<section id="page-achievements" class="page hide">
+    <div class="sub-top">
+        <button class="btn-back" onclick="navigate('menu')">← Назад</button>
+        <h2>Достижения</h2>
+        <div></div>
+    </div>
+    <div class="page-scroll">
+        <div class="ach-grid" id="ach-grid"></div>
+    </div>
+</section>
+
+<!-- Toast -->
+<div id="toast" class="toast hide"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
